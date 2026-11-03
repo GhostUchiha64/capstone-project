@@ -34,7 +34,7 @@ build/
 *.ipynb_checkpoints
 
 # --- Large Raw Data Files (too large for GitHub) ---
-Data/creditcard.csv
+data/creditcard.csv
 *.csv
 *.zip
 *.tar.gz
@@ -43,7 +43,7 @@ Data/creditcard.csv
 *.db
 
 # --- Preprocessed / Serialized Model Artifacts (large binary files) ---
-Python files/preprocessed_data/
+models/
 *.pkl
 *.pickle
 *.keras

@@ -4,6 +4,10 @@
 
 ---
 
+![PR Curves — All Models](plots/plot_15_pr_curves_all_models.png)
+
+---
+
 ## Overview
 
 This capstone project presents a comprehensive comparative analysis of classical Machine Learning and Deep Learning models for detecting credit card fraud. The core challenge is extreme class imbalance (~578:1 legitimate-to-fraud ratio), addressed through SMOTE rebalancing and a novel **multi-level risk classification framework** (Low / Medium / High Risk) that goes beyond binary fraud detection.
@@ -12,42 +16,9 @@ The project spans three research phases: Exploratory Data Analysis, supervised/u
 
 ---
 
-## Data Source
+## Key Results
 
-| Dataset | Source | Size |
-|---------|--------|------|
-| [Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | Kaggle (ULB Machine Learning Group) | ~144 MB, 284,807 transactions |
-
-**Features:** 30 columns — `Time`, `Amount`, 28 anonymized PCA components (`V1`–`V28`), and binary `Class` label (0 = Legitimate, 1 = Fraudulent).
-
-> **Note:** The raw dataset is not included in this repository due to its size. Download it via the Kaggle API (see Setup below).
-
----
-
-## Methodology
-
-### Phase 1 — Exploratory Data Analysis
-- Class distribution analysis (fraud rate: ~0.172%)
-- Transaction amount comparison (Mann-Whitney U test)
-- Temporal pattern analysis across transaction timestamps
-- Correlation heatmap and KDE feature separability plots
-- Outlier analysis using IQR method
-
-### Phase 2 — Machine Learning Models
-- **SMOTE** (Synthetic Minority Oversampling Technique) to address 578:1 class imbalance
-- **Supervised Models:** Random Forest, XGBoost
-- **Unsupervised Models:** Isolation Forest
-- Evaluation metric: **AUPRC** (Area Under Precision-Recall Curve) — preferred over AUC-ROC for imbalanced datasets
-
-### Phase 3 — Deep Learning Models
-- **Autoencoder** — unsupervised anomaly detection via reconstruction error
-- **LSTM** — sequential pattern modeling on transaction time-series
-- **Hyperparameter tuning** via grid search for all five models
-- **Multi-level risk stratification:** each model outputs Low / Medium / High risk scores
-
----
-
-## Results
+![Model Comparison](plots/plot_22_level2_comparison.png)
 
 ### Model Performance (AUPRC)
 
@@ -77,62 +48,99 @@ The project spans three research phases: Exploratory Data Analysis, supervised/u
 
 ---
 
-## Project Structure
+## Methodology
+
+### Phase 1 — Exploratory Data Analysis
+- Class distribution analysis (fraud rate: ~0.172%)
+- Transaction amount comparison (Mann-Whitney U test)
+- Temporal pattern analysis across transaction timestamps
+- Correlation heatmap and KDE feature separability plots
+- Outlier analysis using IQR method
+
+### Phase 2 — Machine Learning Models
+- **SMOTE** (Synthetic Minority Oversampling Technique) to address 578:1 class imbalance
+- **Supervised Models:** Random Forest, XGBoost
+- **Unsupervised Models:** Isolation Forest
+- Evaluation metric: **AUPRC** (Area Under Precision-Recall Curve) — preferred over AUC-ROC for imbalanced datasets
+
+### Phase 3 — Deep Learning Models
+- **Autoencoder** — unsupervised anomaly detection via reconstruction error
+- **LSTM** — sequential pattern modeling on transaction time-series
+- **Hyperparameter tuning** via grid search for all five models
+- **Multi-level risk stratification:** each model outputs Low / Medium / High risk scores
+
+![EDA Dashboard](plots/plot_08_eda_dashboard.png)
+
+---
+
+## Data
+
+| Dataset | Source | Size |
+|---------|--------|------|
+| [Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | Kaggle (ULB Machine Learning Group) | ~144 MB, 284,807 transactions |
+
+**Features:** 30 columns — `Time`, `Amount`, 28 anonymized PCA components (`V1`–`V28`), and binary `Class` label (0 = Legitimate, 1 = Fraudulent).
+
+The raw dataset is not included in this repository due to its size. Download it from Kaggle before running:
+
+```bash
+kaggle datasets download -d mlg-ulb/creditcardfraud --unzip
+mv creditcard.csv data/
+```
+
+Or manually: download `creditcard.csv` from the [Kaggle dataset page](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) and place it in the `data/` folder.
+
+---
+
+## Repository Structure
 
 ```
-Capstone Project/
+Multi-Level-Anomaly-Detection-in-Financial-Transactions/
 ├── README.md
-├── Data/
+├── requirements.txt
+├── .gitignore
+├── data/
 │   ├── hyperparameter_tuning_results.csv   # Model tuning comparison results
 │   └── level2_risk_distribution.csv        # Multi-level risk output per model
-├── Python files/
-│   ├── DATA994.ipynb                        # Main Jupyter Notebook (Google Colab)
-│   ├── data994.py                           # Python script version
-│   └── plots/                              # 22 generated visualization plots
-│       ├── plot_01_class_distribution.png
-│       ├── plot_10_ml_comparison.png
-│       ├── plot_14_all_models_comparison.png
-│       └── ... (22 total plots)
-├── Proposal - Bandi.pdf                     # Original project proposal
-├── Paper1 - Bandi.pdf                       # Research Paper 1: EDA & Problem Framing
-├── Paper2 - Bandi.pdf                       # Research Paper 2: ML Modeling
-└── Paper3 - Bandi.pdf                       # Research Paper 3: DL & Final Analysis
+├── src/
+│   ├── DATA994.ipynb                        # Main Jupyter Notebook
+│   └── data994.py                           # Python script version
+├── plots/                                   # 22 generated visualization plots
+│   ├── plot_01_class_distribution.png
+│   ├── plot_08_eda_dashboard.png
+│   ├── plot_15_pr_curves_all_models.png
+│   ├── plot_22_level2_comparison.png
+│   └── ... (22 total)
+├── models/                                  # Saved model artifacts (gitignored)
+└── reports/
+    ├── proposal.pdf
+    ├── paper-1.pdf
+    ├── paper-2.pdf
+    └── paper-3.pdf
 ```
 
 ---
 
-## Setup & Usage
-
-### Prerequisites
-- Python 3.9+
-- Google Colab (recommended) or local Jupyter environment
-- Kaggle account with API token
-
-### 1. Download the Dataset
+## How to Run
 
 ```bash
-# Install Kaggle API
-pip install kaggle
+# 1. Clone the repo
+git clone https://github.com/BandiSiddartha/Multi-Level-Anomaly-Detection-in-Financial-Transactions
+cd Multi-Level-Anomaly-Detection-in-Financial-Transactions
 
-# Place your kaggle.json in ~/.kaggle/
-mkdir -p ~/.kaggle
-cp kaggle.json ~/.kaggle/
-chmod 600 ~/.kaggle/kaggle.json
+# 2. Install dependencies
+pip install -r requirements.txt
 
-# Download dataset
+# 3. Download the dataset (requires a Kaggle account and API token)
 kaggle datasets download -d mlg-ulb/creditcardfraud --unzip
+mv creditcard.csv data/
+
+# 4. Run the script
+python src/data994.py
+
+# Or open the notebook
+jupyter notebook src/DATA994.ipynb
 ```
-
-### 2. Install Dependencies
-
-```bash
-pip install numpy pandas matplotlib seaborn scipy scikit-learn \
-            imbalanced-learn xgboost tensorflow keras
-```
-
-### 3. Run the Notebook
-
-Open `Python files/DATA994.ipynb` in Google Colab or Jupyter. Run cells sequentially. All 22 plots will be saved automatically to the `plots/` directory.
 
 ---
 
@@ -141,17 +149,22 @@ Open `Python files/DATA994.ipynb` in Google Colab or Jupyter. Run cells sequenti
 | Category | Tools |
 |----------|-------|
 | Language | Python 3.x |
-| Data Processing | Pandas, NumPy, Scikit-learn |
+| Data Processing | Pandas, NumPy, scikit-learn |
 | Visualization | Matplotlib, Seaborn |
-| ML Models | Scikit-learn (RF, Isolation Forest), XGBoost |
+| ML Models | scikit-learn (Random Forest, Isolation Forest), XGBoost |
 | DL Models | TensorFlow/Keras (Autoencoder, LSTM) |
 | Imbalance Handling | imbalanced-learn (SMOTE) |
-| Environment | Google Colab |
+
+---
+
+## License
+
+MIT License — Copyright (c) 2026 Siddartha Bandi. See [LICENSE](LICENSE).
 
 ---
 
 ## Author
 
-**Siddartha Bandi**
-DATA 994 — Capstone Project
+**Siddartha Bandi**  
+DATA 994 — Capstone Project  
 University of North Dakota

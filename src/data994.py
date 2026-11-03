@@ -19,7 +19,7 @@ HOW TO USE IN GOOGLE COLAB:
 4. Run Cell 2 — it will pop up a file picker
     - Upload your kaggle.json from your Downloads folder
 5. Run remaining cells in order
-6. All 8 plots saved to /content/ automatically
+6. All plots saved to the plots/ directory automatically
 
 # **Quarter 1: EDA & Kaggle API Integration**
 
@@ -29,8 +29,6 @@ HOW TO USE IN GOOGLE COLAB:
 # Run this cell first. If Colab asks to restart runtime, click "Restart"
 # then continue from Cell 2 (do NOT re-run Cell 1 after restart)
 
-!pip install kaggle --quiet
-!pip install imbalanced-learn --quiet   # needed for Notebook 2 (SMOTE)
 
 print(" All libraries installed.")
 
@@ -42,13 +40,18 @@ print(" All libraries installed.")
 # The dataset (~144MB) will download automatically after upload
 
 import os
-from google.colab import files
+try:
+    from google.colab import files as _colab_files
+except ImportError:
+    _colab_files = None
 
 # Step 1: Upload kaggle.json
 print(" A file picker will appear below.")
 print("   Select your kaggle.json from your Downloads folder.\n")
 
-uploaded = files.upload()
+# In Colab: uploaded = _colab_files.upload()
+# Locally: place kaggle.json in ~/.kaggle/ and creditcard.csv in the data/ directory
+uploaded = _colab_files.upload() if _colab_files else {}
 
 # Verify the right file was uploaded
 if "kaggle.json" not in uploaded:
@@ -79,10 +82,10 @@ else:
     print("   Source : kaggle.com/datasets/mlg-ulb/creditcardfraud")
     print("   Size   : ~144 MB (may take 30–60 seconds)\n")
 
-    os.system("kaggle datasets download -d mlg-ulb/creditcardfraud -p /content/ --unzip")
+    os.system(f"kaggle datasets download -d mlg-ulb/creditcardfraud -p {DATA_DIR} --unzip")
 
     # Step 5: Verify download
-    csv_path = "/content/creditcard.csv"
+    csv_path = str(DATA_DIR / "creditcard.csv")
     if os.path.exists(csv_path):
         size_mb = os.path.getsize(csv_path) / 1e6
         print(f"\n Dataset ready: creditcard.csv ({size_mb:.1f} MB)")
@@ -133,12 +136,12 @@ print(f"   Seaborn : {sns.__version__}")
 
 """## **Load Dataset & Basic Overview**"""
 
-df = pd.read_csv("/content/creditcard.csv")
+df = pd.read_csv(str(DATA_DIR / "creditcard.csv"))
 
 
 print("DATASET OVERVIEW")
 print(f"\n  Shape         : {df.shape[0]:,} rows  ×  {df.shape[1]} columns")
-print(f"  File size     : {os.path.getsize('/content/creditcard.csv')/1e6:.1f} MB")
+print(f"  File size     : {os.path.getsize(str(DATA_DIR / 'creditcard.csv'))/1e6:.1f} MB")
 print(f"  Memory usage  : {df.memory_usage(deep=True).sum()/1e6:.1f} MB")
 print(f"  Missing values: {df.isnull().sum().sum()}")
 print(f"  Duplicates    : {df.duplicated().sum()}")
@@ -205,7 +208,7 @@ axes[1].pie(
 axes[1].set_title(f'Class Proportion  (Imbalance {ratio}:1)')
 
 plt.tight_layout()
-plt.savefig('/content/plot_01_class_distribution.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_01_class_distribution.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_01_class_distribution.png")
 
@@ -282,7 +285,7 @@ axes[2].set_ylabel('Amount (€)')
 axes[2].set_title(f'Boxplot (capped at 99th pct: €{cap:.0f})')
 
 plt.tight_layout()
-plt.savefig('/content/plot_02_amount_analysis.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_02_amount_analysis.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_02_amount_analysis.png")
 
@@ -348,7 +351,7 @@ axes[2].set_xlabel('Hour  (0–47 across 2 days)')
 axes[2].legend(fontsize=9)
 
 plt.tight_layout()
-plt.savefig('/content/plot_03_temporal_analysis.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_03_temporal_analysis.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_03_temporal_analysis.png")
 
@@ -389,7 +392,7 @@ sns.heatmap(
 axes[1].set_title('Feature Correlation Heatmap\n(V1–V28, Amount, Class)')
 
 plt.tight_layout()
-plt.savefig('/content/plot_04_correlation_heatmap.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_04_correlation_heatmap.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_04_correlation_heatmap.png")
 
@@ -435,7 +438,7 @@ for ax, feat in zip(axes.flatten(), top4):
     ax.legend(fontsize=8)
 
 plt.tight_layout()
-plt.savefig('/content/plot_05_kde_top_features.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_05_kde_top_features.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("Saved: plot_05_kde_top_features.png")
 
@@ -488,7 +491,7 @@ for ax, feat in zip(axes.flatten(), top8):
     ax.set_ylabel('Value')
 
 plt.tight_layout()
-plt.savefig('/content/plot_06_violin_separability.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_06_violin_separability.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_06_violin_separability.png")
 
@@ -560,7 +563,7 @@ axes[1].set_ylabel('Fraud Rate (%)')
 axes[1].set_xlabel('Amount Quartile')
 
 plt.tight_layout()
-plt.savefig('/content/plot_07_outlier_analysis.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_07_outlier_analysis.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_07_outlier_analysis.png")
 
@@ -636,7 +639,7 @@ ax6.set_title(f'Best Feature KDE: {best}\n(Highest Separability Score)')
 ax6.set_xlabel(f'{best} Value')
 ax6.legend()
 
-plt.savefig('/content/plot_08_eda_dashboard.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_08_eda_dashboard.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print(" Saved: plot_08_eda_dashboard.png")
 
@@ -685,7 +688,7 @@ PREPROCESSING PLAN (→ Notebook 2)
   Multi-level labels: Level 1 binary + Level 2 risk tiers
   LSTM sequences  : sliding window (size=10, stride=1)
 
-PLOTS GENERATED (8 saved to /content/)
+PLOTS GENERATED (8 saved to plots/)
   plot_01  Class distribution
   plot_02  Amount analysis
   plot_03  Temporal analysis
@@ -818,7 +821,7 @@ axes[1].set_ylabel('Count')
 axes[1].yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{x/1000:.0f}K'))
 
 plt.tight_layout()
-plt.savefig('/content/plot_09_smote_effect.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_09_smote_effect.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("\nSaved: Saved: plot_09_smote_effect.png")
 
@@ -964,7 +967,7 @@ Save all processed datasets for use in modeling notebooks.
 import pickle
 import os
 
-os.makedirs('/content/preprocessed_data', exist_ok=True)
+# MODEL_DIR and PLOT_DIR already created at startup
 
 datasets = {
     'X_train_scaled': X_train_scaled,
@@ -981,13 +984,13 @@ datasets = {
 }
 
 for name, data in datasets.items():
-    filepath = f'/content/preprocessed_data/{name}.pkl'
+    filepath = fstr(MODEL_DIR / '{name}.pkl')
     with open(filepath, 'wb') as f:
         pickle.dump(data, f)
     print(f"Saved: {name}.pkl")
 
 print("PREPROCESSING COMPLETE")
-print("\nAll preprocessed datasets saved to: /content/preprocessed_data/")
+print(f"\nAll preprocessed datasets saved to: {MODEL_DIR}")
 print("\nReady for Quarter 2 modeling phase")
 
 """## Preprocessing Verification"""
@@ -1115,7 +1118,7 @@ feature_importance_rf = pd.DataFrame({
 print(f"\nTop 10 Most Important Features:")
 print(feature_importance_rf.head(10).to_string(index=False))
 
-with open('/content/preprocessed_data/rf_model.pkl', 'wb') as f:
+with open(str(MODEL_DIR / 'rf_model.pkl'), 'wb') as f:
     pickle.dump(rf_model, f)
 print(f"\nModel saved: rf_model.pkl")
 
@@ -1181,7 +1184,7 @@ feature_importance_xgb = pd.DataFrame({
 print(f"\nTop 10 Most Important Features:")
 print(feature_importance_xgb.head(10).to_string(index=False))
 
-with open('/content/preprocessed_data/xgb_model.pkl', 'wb') as f:
+with open(str(MODEL_DIR / 'xgb_model.pkl'), 'wb') as f:
     pickle.dump(xgb_model, f)
 print(f"\nModel saved: xgb_model.pkl")
 
@@ -1240,7 +1243,7 @@ print(f"\nPerformance Metrics:")
 print(f"  AUPRC: {auprc_iso:.4f}")
 print(f"  AUROC: {auroc_iso:.4f}")
 
-with open('/content/preprocessed_data/iso_model.pkl', 'wb') as f:
+with open(str(MODEL_DIR / 'iso_model.pkl'), 'wb') as f:
     pickle.dump(iso_model, f)
 print(f"\nModel saved: iso_model.pkl")
 
@@ -1293,7 +1296,7 @@ for ax, metric in zip(axes.flatten(), metrics):
     ax.set_xticklabels(comparison_df['Model'], rotation=15, ha='right')
 
 plt.tight_layout()
-plt.savefig('/content/plot_10_ml_comparison.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_10_ml_comparison.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("\nSaved: plot_10_ml_comparison.png")
 
@@ -1316,7 +1319,7 @@ ax.legend(loc='best', fontsize=10)
 ax.grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/plot_11_pr_curves_ml.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_11_pr_curves_ml.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("Saved: plot_11_pr_curves_ml.png")
 
@@ -1392,7 +1395,7 @@ print(f"\nTraining complete")
 print(f"Time: {train_time:.2f} seconds")
 print(f"Epochs trained: {len(history_ae.history['loss'])}")
 
-autoencoder.save('/content/preprocessed_data/autoencoder_model.keras')
+autoencoder.save(str(MODEL_DIR / 'autoencoder_model.keras'))
 print(f"Model saved: autoencoder_model.keras")
 
 """## Evaluate Autoencoder
@@ -1455,7 +1458,7 @@ axes[1].legend()
 axes[1].grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/plot_12_autoencoder_analysis.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_12_autoencoder_analysis.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("\nSaved: plot_12_autoencoder_analysis.png")
 
@@ -1505,7 +1508,7 @@ print(f"\nTraining complete")
 print(f"Time: {train_time:.2f} seconds")
 print(f"Epochs trained: {len(history_lstm.history['loss'])}")
 
-lstm_model.save('/content/preprocessed_data/lstm_model.keras')
+lstm_model.save(str(MODEL_DIR / 'lstm_model.keras'))
 print(f"Model saved: lstm_model.keras")
 
 """##Evaluate LSTM"""
@@ -1553,7 +1556,7 @@ axes[1].legend()
 axes[1].grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/plot_13_lstm_training.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_13_lstm_training.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("\nSaved: plot_13_lstm_training.png")
 
@@ -1614,7 +1617,7 @@ for ax, metric in zip(axes.flatten(), metrics_to_plot):
     ax.grid(axis='y', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/plot_14_all_models_comparison.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_14_all_models_comparison.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("\nSaved: plot_14_all_models_comparison.png")
 
@@ -1632,7 +1635,7 @@ ax.legend(loc='best', fontsize=10)
 ax.grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/plot_15_pr_curves_all_models.png', bbox_inches='tight', dpi=150)
+plt.savefig(str(PLOT_DIR / 'plot_15_pr_curves_all_models.png'), bbox_inches='tight', dpi=150)
 plt.show()
 print("Saved: plot_15_pr_curves_all_models.png")
 
@@ -1647,7 +1650,7 @@ Quarter 2 Model Implementation COMPLETE
 
 Summary:
   - 5 models implemented and evaluated
-  - All models saved to /content/preprocessed_data/
+  - All models saved to models/
   - 7 new plots generated (plot_09 through plot_15)
   - Ready for Quarter 3: Hyperparameter tuning & Level 2 classification
 """)
@@ -1737,7 +1740,7 @@ rf_auprc = average_precision_score(y_test, rf_proba)
 
 print(f"✓ AUPRC: {rf_auprc:.4f} | Time: {rf_time:.1f}s")
 
-with open('/content/preprocessed_data/rf_model_optimized.pkl', 'wb') as f:
+with open(str(MODEL_DIR / 'rf_model_optimized.pkl'), 'wb') as f:
     pickle.dump(rf_grid.best_estimator_, f)
 
 tuning_results['model_name'].append('Random Forest')
@@ -1778,7 +1781,7 @@ xgb_auprc = average_precision_score(y_test, xgb_proba)
 
 print(f"✓ AUPRC: {xgb_auprc:.4f} | Time: {xgb_time:.1f}s")
 
-with open('/content/preprocessed_data/xgb_model_optimized.pkl', 'wb') as f:
+with open(str(MODEL_DIR / 'xgb_model_optimized.pkl'), 'wb') as f:
     pickle.dump(xgb_grid.best_estimator_, f)
 
 tuning_results['model_name'].append('XGBoost')
@@ -1815,7 +1818,7 @@ iso_auprc = average_precision_score(y_test, iso_scores)
 
 print(f"✓ AUPRC: {iso_auprc:.4f} | Time: {iso_time:.1f}s")
 
-with open('/content/preprocessed_data/iso_forest_model_optimized.pkl', 'wb') as f:
+with open(str(MODEL_DIR / 'iso_forest_model_optimized.pkl'), 'wb') as f:
     pickle.dump(iso_grid.best_estimator_, f)
 
 tuning_results['model_name'].append('Isolation Forest')
@@ -1877,7 +1880,7 @@ final_ae_auprc = max(ae_baseline, best_ae_auprc)
 print(f"✓ AUPRC: {final_ae_auprc:.4f} | Time: {ae_time:.1f}s")
 
 # Save the model (guaranteed to exist now)
-best_ae_model.save('/content/preprocessed_data/autoencoder_model_optimized.h5')
+best_ae_model.save(str(MODEL_DIR / 'autoencoder_model_optimized.h5'))
 
 tuning_results['model_name'].append('Autoencoder')
 tuning_results['baseline_auprc'].append(ae_baseline)
@@ -1935,7 +1938,7 @@ final_lstm_auprc = max(lstm_baseline, best_lstm_auprc)
 print(f"✓ AUPRC: {final_lstm_auprc:.4f} | Time: {lstm_time:.1f}s")
 
 # Save the model (guaranteed to exist now)
-best_lstm_model.save('/content/preprocessed_data/lstm_model_optimized.h5')
+best_lstm_model.save(str(MODEL_DIR / 'lstm_model_optimized.h5'))
 
 tuning_results['model_name'].append('LSTM')
 tuning_results['baseline_auprc'].append(lstm_baseline)
@@ -1952,7 +1955,7 @@ results_df = pd.DataFrame(tuning_results)
 print("\n" + results_df.to_string(index=False))
 
 # Save results to CSV
-results_df.to_csv('/content/preprocessed_data/hyperparameter_tuning_results.csv', index=False)
+results_df.to_csv(str(MODEL_DIR / 'hyperparameter_tuning_results.csv'), index=False)
 print("\nResults saved to hyperparameter_tuning_results.csv")
 
 # Create comparison visualization
@@ -1987,7 +1990,7 @@ axes[1].set_xticklabels(results_df['model_name'], rotation=45, ha='right')
 axes[1].grid(axis='y', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/preprocessed_data/plot_16_hyperparameter_tuning_comparison.png',
+plt.savefig(str(PLOT_DIR / 'plot_16_hyperparameter_tuning_comparison.png'),
            dpi=300, bbox_inches='tight')
 plt.show()
 
@@ -2014,21 +2017,21 @@ print("="*80)
 print("\nLoading optimized models...")
 
 # Load sklearn models (no issues)
-with open('/content/preprocessed_data/rf_model_optimized.pkl', 'rb') as f:
+with open(str(MODEL_DIR / 'rf_model_optimized.pkl'), 'rb') as f:
     rf_optimized = pickle.load(f)
-with open('/content/preprocessed_data/xgb_model_optimized.pkl', 'rb') as f:
+with open(str(MODEL_DIR / 'xgb_model_optimized.pkl'), 'rb') as f:
     xgb_optimized = pickle.load(f)
-with open('/content/preprocessed_data/iso_forest_model_optimized.pkl', 'rb') as f:
+with open(str(MODEL_DIR / 'iso_forest_model_optimized.pkl'), 'rb') as f:
     iso_optimized = pickle.load(f)
 
 # Load Keras models with custom compile=False to avoid mixed precision issues
 autoencoder_optimized = keras.models.load_model(
-    '/content/preprocessed_data/autoencoder_model_optimized.h5',
+    str(MODEL_DIR / 'autoencoder_model_optimized.h5'),
     compile=False  # Don't recompile, just load architecture and weights
 )
 
 lstm_optimized = keras.models.load_model(
-    '/content/preprocessed_data/lstm_model_optimized.h5',
+    str(MODEL_DIR / 'lstm_model_optimized.h5'),
     compile=False  # Don't recompile, just load architecture and weights
 )
 
@@ -2113,7 +2116,7 @@ print(f"  Medium Risk: {rf_counts['Medium']} ({rf_pct['Medium']:.1f}%)")
 print(f"  High Risk: {rf_counts['High']} ({rf_pct['High']:.1f}%)")
 
 plot_risk_distribution(rf_counts, rf_pct, 'Random Forest',
-                      '/content/preprocessed_data/plot_17_rf_level2_distribution.png')
+                      str(PLOT_DIR / 'plot_17_rf_level2_distribution.png'))
 
 level2_results.append({
     'Model': 'Random Forest',
@@ -2138,7 +2141,7 @@ print(f"  Medium Risk: {xgb_counts['Medium']} ({xgb_pct['Medium']:.1f}%)")
 print(f"  High Risk: {xgb_counts['High']} ({xgb_pct['High']:.1f}%)")
 
 plot_risk_distribution(xgb_counts, xgb_pct, 'XGBoost',
-                      '/content/preprocessed_data/plot_18_xgb_level2_distribution.png')
+                      str(PLOT_DIR / 'plot_18_xgb_level2_distribution.png'))
 
 level2_results.append({
     'Model': 'XGBoost',
@@ -2163,7 +2166,7 @@ print(f"  Medium Risk: {iso_counts['Medium']} ({iso_pct['Medium']:.1f}%)")
 print(f"  High Risk: {iso_counts['High']} ({iso_pct['High']:.1f}%)")
 
 plot_risk_distribution(iso_counts, iso_pct, 'Isolation Forest',
-                      '/content/preprocessed_data/plot_19_iso_level2_distribution.png')
+                      str(PLOT_DIR / 'plot_19_iso_level2_distribution.png'))
 
 level2_results.append({
     'Model': 'Isolation Forest',
@@ -2189,7 +2192,7 @@ print(f"  Medium Risk: {ae_counts['Medium']} ({ae_pct['Medium']:.1f}%)")
 print(f"  High Risk: {ae_counts['High']} ({ae_pct['High']:.1f}%)")
 
 plot_risk_distribution(ae_counts, ae_pct, 'Autoencoder',
-                      '/content/preprocessed_data/plot_20_ae_level2_distribution.png')
+                      str(PLOT_DIR / 'plot_20_ae_level2_distribution.png'))
 
 level2_results.append({
     'Model': 'Autoencoder',
@@ -2214,7 +2217,7 @@ print(f"  Medium Risk: {lstm_counts['Medium']} ({lstm_pct['Medium']:.1f}%)")
 print(f"  High Risk: {lstm_counts['High']} ({lstm_pct['High']:.1f}%)")
 
 plot_risk_distribution(lstm_counts, lstm_pct, 'LSTM',
-                      '/content/preprocessed_data/plot_21_lstm_level2_distribution.png')
+                      str(PLOT_DIR / 'plot_21_lstm_level2_distribution.png'))
 
 level2_results.append({
     'Model': 'LSTM',
@@ -2230,7 +2233,7 @@ print("LEVEL 2 RISK STRATIFICATION SUMMARY")
 level2_df = pd.DataFrame(level2_results)
 print("\n" + level2_df.to_string(index=False))
 
-level2_df.to_csv('/content/preprocessed_data/level2_risk_distribution.csv', index=False)
+level2_df.to_csv(str(MODEL_DIR / 'level2_risk_distribution.csv'), index=False)
 
 # Comparison visualization
 fig, axes = plt.subplots(1, 3, figsize=(16, 5))
@@ -2259,7 +2262,7 @@ axes[2].set_xticklabels(models, rotation=45, ha='right')
 axes[2].grid(axis='y', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/content/preprocessed_data/plot_22_level2_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig(str(PLOT_DIR / 'plot_22_level2_comparison.png'), dpi=300, bbox_inches='tight')
 plt.show()
 
 print("LEVEL 2 CLASSIFICATION COMPLETE")
@@ -2268,3 +2271,48 @@ print("✓ Comparison plot saved (plot_22)")
 print("✓ Results saved: level2_risk_distribution.csv")
 print("QUARTER 3 COMPLETE - ALL RESULTS READY FOR REPORT")
 
+
+
+# ─── SHAP Explainability (XGBoost — best model) ────────────────────────────
+
+import shap
+
+print("\n" + "="*60)
+print("SHAP EXPLAINABILITY — XGBoost (Optimized)")
+print("="*60)
+
+# Load the optimized XGBoost model
+with open(str(MODEL_DIR / 'xgb_model_optimized.pkl'), 'rb') as f:
+    xgb_opt = pickle.load(f)
+
+# Use a random subsample for speed (SHAP on all 56K test rows is slow)
+rng = np.random.default_rng(42)
+idx = rng.choice(len(X_test_scaled), size=min(2000, len(X_test_scaled)), replace=False)
+X_explain = X_test_scaled[idx] if hasattr(X_test_scaled, '__getitem__') else X_test_scaled.iloc[idx]
+
+explainer   = shap.TreeExplainer(xgb_opt)
+shap_values = explainer.shap_values(X_explain)
+
+# Summary bar plot
+fig, ax = plt.subplots(figsize=(10, 7))
+shap.summary_plot(shap_values, X_explain, plot_type='bar', show=False,
+                  feature_names=X_test_scaled.columns if hasattr(X_test_scaled, 'columns') else None,
+                  max_display=20)
+plt.title('XGBoost — Mean |SHAP| Feature Importance', fontsize=14, fontweight='bold')
+plt.tight_layout()
+plt.savefig(str(PLOT_DIR / 'plot_23_shap_summary_bar.png'), bbox_inches='tight', dpi=150)
+plt.close()
+print("✓ plot_23_shap_summary_bar.png saved")
+
+# Beeswarm plot
+fig, ax = plt.subplots(figsize=(10, 7))
+shap.summary_plot(shap_values, X_explain, show=False,
+                  feature_names=X_test_scaled.columns if hasattr(X_test_scaled, 'columns') else None,
+                  max_display=20)
+plt.title('XGBoost — SHAP Beeswarm (Top 20 Features)', fontsize=14, fontweight='bold')
+plt.tight_layout()
+plt.savefig(str(PLOT_DIR / 'plot_24_shap_beeswarm.png'), bbox_inches='tight', dpi=150)
+plt.close()
+print("✓ plot_24_shap_beeswarm.png saved")
+
+print("\nSHAP ANALYSIS COMPLETE")
